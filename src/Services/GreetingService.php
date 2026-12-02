@@ -22,7 +22,7 @@ namespace App\Services;
 
 final class GreetingService
 {
-    /** @var array<string, array{language: string, greeting: string}> */
+    /** @var array<string, array{language: string, english_name: string, direction: string, greeting: string}> */
     private array $languages;
 
     public function __construct()
@@ -34,6 +34,8 @@ final class GreetingService
      * @return array{
      *     code: string,
      *     language: string,
+     *     english_name: string,
+     *     direction: string,
      *     greeting: array{
      *         original: string,
      *         lowercase: string,
@@ -55,6 +57,8 @@ final class GreetingService
         return [
             'code' => $normalizedCode,
             'language' => $this->languages[$normalizedCode]['language'],
+            'english_name' => $this->languages[$normalizedCode]['english_name'],
+            'direction' => $this->languages[$normalizedCode]['direction'],
             'greeting' => [
                 'original' => $baseGreeting,
                 'lowercase' => mb_strtolower($baseGreeting, 'UTF-8'),
@@ -65,7 +69,7 @@ final class GreetingService
     }
 
     /**
-     * @return list<array{code: string, language: string}>
+     * @return list<array{code: string, language: string, english_name: string, direction: string}>
      */
     public function getSupportedLanguages(): array
     {
@@ -75,6 +79,8 @@ final class GreetingService
             $supported[] = [
                 'code' => $code,
                 'language' => $info['language'],
+                'english_name' => $info['english_name'],
+                'direction' => $info['direction'],
             ];
         }
 

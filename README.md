@@ -1,6 +1,6 @@
 # Hello World API
 
-Lightweight REST API built in **pure PHP 8.1+** (framework-free) that returns the **`Hello world`** greeting across multiple languages and letter-case formats in JSON.
+Lightweight REST API built in **pure PHP 8.1+** (framework-free) that returns the **`Hello world`** greeting in 183 active ISO 639-1 languages. Responses include each language's native name, English name, writing direction, and four greeting case formats.
 
 For each language, it returns the greeting in the following formats:
 
@@ -13,14 +13,7 @@ For each language, it returns the greeting in the following formats:
 
 #### Supported Languages
 
-| Code | Language | Base Greeting |
-| :--- | :--- | :--- |
-| `de` | Deutsch | Hallo Welt |
-| `en` | English | Hello world |
-| `es` | Español | Hola mundo |
-| `fr` | Français | Bonjour le monde |
-| `it` | Italiano | Ciao mondo |
-| `pt` | Português | Olá mundo |
+The API supports 183 active two-letter ISO 639-1 language codes. Each catalog entry contains the code, native name (`language`), English name (`english_name`), and writing direction (`direction`: `ltr` or `rtl`). The complete catalog is returned by `GET /languages`.
 
 Designed following modern HTTP standards: Front Controller architecture, PSR-4 autoloading, CORS headers, semantic HTTP status code handling (`200`, `204`, `404`, `405` with `Allow` header), and structured error responses.
 
@@ -127,7 +120,7 @@ GET /
 
 - **Production:** `GET` [https://vorodev.com/api/helloworld](https://vorodev.com/api/helloworld)
 
-Returns general service metadata, available endpoints, and the list of supported languages.
+Returns general service metadata, available endpoints, and the list of supported languages, with native and English names and writing direction.
 
 
 #### Example Request
@@ -147,15 +140,17 @@ GET https://vorodev.com/api/helloworld
     "getGreeting": "/{languageCode}"
   },
   "supportedLanguages": [
-    { "code": "de", "language": "Deutsch" },
-    { "code": "en", "language": "English" },
-    { "code": "es", "language": "Español" },
-    { "code": "fr", "language": "Français" },
-    { "code": "it", "language": "Italiano" },
-    { "code": "pt", "language": "Português" }
+    { "code": "aa", "language": "Qafaraf", "english_name": "Afar", "direction": "ltr" },
+    { "code": "ae", "language": "Avesta", "english_name": "Avestan", "direction": "rtl" },
+    { "code": "ar", "language": "العربية", "english_name": "Arabic", "direction": "rtl" },
+    ...
+    { "code": "zh", "language": "中文", "english_name": "Chinese", "direction": "ltr" },
+    { "code": "zu", "language": "isiZulu", "english_name": "Zulu", "direction": "ltr" }
   ]
 }
 ```
+
+The response contains all 183 supported languages; the example is abbreviated.
 
 ---
 
@@ -171,7 +166,7 @@ GET /languages
 
   - **Production:** `GET` [https://vorodev.com/api/helloworld/languages](https://vorodev.com/api/helloworld/languages)
 
-Returns the total count and full catalog of language codes and names supported by the API.
+Returns the total count and full catalog of language codes, native and English names, and writing directions supported by the API.
 
 
 #### Example Request
@@ -184,17 +179,19 @@ GET https://vorodev.com/api/helloworld/languages
 
 ```json
 {
-  "total": 6,
+  "total": 183,
   "languages": [
-    { "code": "de", "language": "Deutsch" },
-    { "code": "en", "language": "English" },
-    { "code": "es", "language": "Español" },
-    { "code": "fr", "language": "Français" },
-    { "code": "it", "language": "Italiano" },
-    { "code": "pt", "language": "Português" }
+    { "code": "aa", "language": "Qafaraf", "english_name": "Afar", "direction": "ltr" },
+    { "code": "ae", "language": "Avesta", "english_name": "Avestan", "direction": "rtl" },
+    { "code": "ar", "language": "العربية", "english_name": "Arabic", "direction": "rtl" },
+    ...
+    { "code": "zh", "language": "中文", "english_name": "Chinese", "direction": "ltr" },
+    { "code": "zu", "language": "isiZulu", "english_name": "Zulu", "direction": "ltr" }
   ]
 }
 ```
+
+The response contains all 183 supported languages; the example is abbreviated.
 
 ---
 
@@ -227,6 +224,8 @@ GET https://vorodev.com/api/helloworld/en
 {
   "code": "en",
   "language": "English",
+  "english_name": "English",
+  "direction": "ltr",
   "greeting": {
     "original": "Hello world",
     "lowercase": "hello world",
@@ -268,11 +267,13 @@ All error responses return `Content-Type: application/json; charset=utf-8` with 
 | :--- | :--- | :--- |
 | `404 Not Found` | `UNSUPPORTED_LANGUAGE` | The requested language code does not exist. Includes `supportedLanguages` in `details` |
 | `404 Not Found` | `ENDPOINT_NOT_FOUND` | The requested route is not defined in the router |
-| `405 Method Not Allowed` | `METHOD_NOT_ALLOWED` | An HTTP method other than `GET` was used. Includes the `Allow: GET` header |
+| `405 Method Not Allowed` | `METHOD_NOT_ALLOWED` | A method not allowed for a defined endpoint was used. Includes the `Allow: GET` header |
 | `500 Internal Server Error` | `INTERNAL_SERVER_ERROR` | Unexpected server error handled by the global exception handler |
 
 
 #### Example Response `404 Not Found` (`UNSUPPORTED_LANGUAGE`)
+
+The `supportedLanguages` list contains all 183 entries; the example is abbreviated.
 
 ```json
 {
@@ -281,12 +282,12 @@ All error responses return `Content-Type: application/json; charset=utf-8` with 
     "message": "Language code 'xx' is not supported.",
     "details": {
       "supportedLanguages": [
-        { "code": "de", "language": "Deutsch" },
-        { "code": "en", "language": "English" },
-        { "code": "es", "language": "Español" },
-        { "code": "fr", "language": "Français" },
-        { "code": "it", "language": "Italiano" },
-        { "code": "pt", "language": "Português" }
+        { "code": "aa", "language": "Qafaraf", "english_name": "Afar", "direction": "ltr" },
+        { "code": "ae", "language": "Avesta", "english_name": "Avestan", "direction": "rtl" },
+        { "code": "ar", "language": "العربية", "english_name": "Arabic", "direction": "rtl" },
+        ...
+        { "code": "zh", "language": "中文", "english_name": "Chinese", "direction": "ltr" },
+        { "code": "zu", "language": "isiZulu", "english_name": "Zulu", "direction": "ltr" }
       ]
     }
   }
@@ -315,7 +316,7 @@ helloworld-api/
 │   └── favicon.ico
 ├── src/
 │   ├── Config/
-│   │   └── languages.php  # Dictionary of language codes, names, and base greetings
+│   │   └── languages.php  # 183 ISO 639-1 codes, native/English names, direction, and greetings
 │   ├── Controllers/
 │   │   └── HelloWorldController.php
 │   ├── Http/
@@ -377,6 +378,15 @@ php stats.php 202611
 
 All notable changes to this project are documented following the [Keep a Changelog](https://keepachangelog.com) format and [Semantic Versioning](https://semver.org).
 
+### v1.1.0 - 2026-12-02
+
+#### Added
+- Expanded the language catalog to 183 active ISO 639-1 codes.
+- Added each language's English name and writing direction to catalog and greeting responses.
+
+#### Changed
+- Updated the OpenAPI specification and examples to describe the expanded response structures.
+
 ### v1.0.0 - 2026-11-22
 
 #### Added
@@ -435,4 +445,4 @@ This project is licensed under the **Apache License 2.0**. See the [LICENSE](LIC
 
 ---
 
-*Last updated: November 2026*
+*Last updated: December 2026*

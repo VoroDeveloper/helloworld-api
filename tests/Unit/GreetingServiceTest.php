@@ -1,5 +1,21 @@
 <?php
 
+/*
+ * Copyright 2026 VoroDeveloper
+ *
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *     http://apache.org
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+
 declare(strict_types=1);
 
 namespace Tests\Unit;
@@ -19,6 +35,8 @@ final class GreetingServiceTest extends TestCase
         self::assertSame([
             'code' => 'en',
             'language' => 'English',
+            'english_name' => 'English',
+            'direction' => 'ltr',
             'greeting' => [
                 'original' => 'Hello world',
                 'lowercase' => 'hello world',
@@ -47,6 +65,19 @@ final class GreetingServiceTest extends TestCase
         self::assertSame('en', $result['code']);
     }
 
+    /** Checks that RTL direction metadata is returned correctly. */
+    public function testReturnsRtlLanguageMetadata(): void
+    {
+        $service = new GreetingService();
+
+        $result = $service->getByLanguageCode('ar');
+
+        self::assertNotNull($result);
+        self::assertSame('العربية', $result['language']);
+        self::assertSame('Arabic', $result['english_name']);
+        self::assertSame('rtl', $result['direction']);
+    }
+
     /** Checks that leading and trailing whitespace is removed from the code. */
     public function testTrimsWhitespaceAroundLanguageCode(): void
     {
@@ -63,14 +94,43 @@ final class GreetingServiceTest extends TestCase
     {
         $service = new GreetingService();
 
+        $supported = $service->getSupportedLanguages();
+
+        self::assertCount(183, $supported);
         self::assertSame([
-            ['code' => 'de', 'language' => 'Deutsch'],
-            ['code' => 'en', 'language' => 'English'],
-            ['code' => 'es', 'language' => 'Español'],
-            ['code' => 'fr', 'language' => 'Français'],
-            ['code' => 'it', 'language' => 'Italiano'],
-            ['code' => 'pt', 'language' => 'Português'],
-        ], $service->getSupportedLanguages());
+            'code' => 'aa',
+            'language' => 'Qafaraf',
+            'english_name' => 'Afar',
+            'direction' => 'ltr',
+        ], $supported[0]);
+        self::assertSame([
+            'code' => 'zu',
+            'language' => 'isiZulu',
+            'english_name' => 'Zulu',
+            'direction' => 'ltr',
+        ], $supported[array_key_last($supported)]);
+        self::assertArrayNotHasKey('bh', require __DIR__ . '/../../src/Config/languages.php');
+    }
+
+    /** Checks that every catalog entry has the required ISO metadata. */
+    public function testLanguageCatalogIsCompleteAndWellFormed(): void
+    {
+        $languages = require __DIR__ . '/../../src/Config/languages.php';
+
+        self::assertCount(183, $languages);
+        self::assertSame(
+            ['language', 'english_name', 'direction', 'greeting'],
+            array_keys($languages['en'])
+        );
+        self::assertArrayNotHasKey('bh', $languages);
+
+        foreach ($languages as $code => $language) {
+            self::assertMatchesRegularExpression('/^[a-z]{2}$/', $code);
+            self::assertContains($language['direction'], ['ltr', 'rtl']);
+            self::assertNotSame('', $language['language']);
+            self::assertNotSame('', $language['english_name']);
+            self::assertNotSame('', $language['greeting']);
+        }
     }
 
     /** Checks that transformations preserve accented characters correctly. */

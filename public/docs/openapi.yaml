@@ -18,13 +18,13 @@ openapi: 3.1.0
 
 info:
   title: Hello World API
-  version: 1.0.0
+  version: 1.1.0
   description: >
     Lightweight REST API developed in pure PHP that provides the “Hello world”
-    greeting in six languages (Deutsch (de), English (en), Español (es),
-    Français (fr), Italiano (it), Português (pt)).
-    Each greeting is returned as a JSON object with four letter-case variants
-    (Original, lowercase, Title Case, and UPPERCASE).
+    greeting in 183 languages from the ISO 639-1 catalog. The language catalog
+    provides native and English names and writing direction (left-to-right or
+    right-to-left). Each greeting includes language metadata and four
+    letter-case variants (Original, lowercase, Title Case, and UPPERCASE).
     The hosted API at vorodev.com is free to use.
   termsOfService: https://github.com/vorodeveloper/helloworld-api#attribution--terms-of-use
   contact:
@@ -72,7 +72,7 @@ paths:
       tags:
         - Supported languages
       summary: List supported languages
-      description: Returns the total count and list of language codes and names supported by the API.
+      description: Returns the total count and catalog of supported language codes, names, and writing directions.
       operationId: listLanguages
       responses:
         '200':
@@ -99,16 +99,10 @@ paths:
         - name: languageCode
           in: path
           required: true
-          description: International language code (ISO 639-1 / BCP 47).
+          description: Two-letter ISO 639-1 language code. Matching is case-insensitive.
           schema:
             type: string
-            enum:
-              - de
-              - en
-              - es
-              - fr
-              - it
-              - pt
+            pattern: '^[a-zA-Z]{2}$'
             examples:
               - en
       responses:
@@ -176,33 +170,64 @@ components:
       required:
         - code
         - language
+        - english_name
+        - direction
       properties:
         code:
           type: string
           description: International language code (ISO 639-1).
           examples:
-            - en
+            - ar
         language:
           type: string
           description: Native name of the language.
           examples:
-            - English
+            - العربية
+        english_name:
+          type: string
+          description: English name of the language.
+          examples:
+            - Arabic
+        direction:
+          type: string
+          description: Writing direction of the language.
+          enum:
+            - ltr
+            - rtl
+          examples:
+            - rtl
 
     GreetingResponse:
       type: object
       required:
         - code
         - language
+        - english_name
+        - direction
         - greeting
       properties:
         code:
           type: string
           examples:
-            - en
+            - ar
         language:
           type: string
+          description: Native name of the language.
           examples:
-            - English
+            - العربية
+        english_name:
+          type: string
+          description: English name of the language.
+          examples:
+            - Arabic
+        direction:
+          type: string
+          description: Writing direction of the language.
+          enum:
+            - ltr
+            - rtl
+          examples:
+            - rtl
         greeting:
           type: object
           required:
@@ -215,22 +240,22 @@ components:
               type: string
               description: Original greeting in standard sentence format.
               examples:
-                - Hello world
+                - مرحبا بالعالم
             lowercase:
               type: string
               description: Greeting completely in lowercase.
               examples:
-                - hello world
+                - مرحبا بالعالم
             titleCase:
               type: string
               description: Greeting with the first letter of each word capitalized.
               examples:
-                - Hello World
+                - مرحبا بالعالم
             uppercase:
               type: string
               description: Greeting completely in uppercase.
               examples:
-                - HELLO WORLD
+                - مرحبا بالعالم
 
     LanguageListResponse:
       type: object
@@ -242,7 +267,7 @@ components:
           type: integer
           description: Total number of supported languages.
           examples:
-            - 6
+            - 183
         languages:
           type: array
           items:
@@ -267,6 +292,16 @@ components:
               type: string
               examples:
                 - The requested endpoint was not found.
+            details:
+              type: object
+              properties:
+                allowedMethods:
+                  type: array
+                  description: HTTP methods supported by the endpoint.
+                  items:
+                    type: string
+                  examples:
+                    - [GET]
 
     UnsupportedLanguageError:
       type: object
